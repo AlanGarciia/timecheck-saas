@@ -1,0 +1,53 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum EntryType {
+  IN
+  OUT
+}
+
+model Company {
+  id        String   @id @default(uuid())
+  name      String   // Nombre de la empresa (ej: "Initech")
+  code      String   @unique // Código único para que los empleados se vinculen (ej: "INI-123")
+  users     User[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        String      @id @default(uuid())
+  email     String      @unique
+  password  String
+  name      String?     // Nombre real del usuario
+  role      Role        @default(EMPLOYEE)
+  companyId String
+  company   Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  entries   TimeEntry[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model TimeEntry {
+  id        String    @id @default(uuid())
+  type      EntryType
+  lat       Float?    
+  lng       Float?
+  device    String?   
+  duration  Int?      
+  createdAt DateTime  @default(now())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
