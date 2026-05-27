@@ -1,73 +1,86 @@
-# React + TypeScript + Vite
+# TIMECHECK SAAS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+¡Bienvenido a **TimeCheck SaaS Pro**! Una plataforma profesional, robusta y escalable de control horario empresarial con arquitectura multi-inquilino (*multi-tenant*). El sistema está diseñado para que múltiples empresas puedan registrarse de forma independiente, aislando por completo los datos de sus plantillas y automatizando el cómputo de jornadas laborales.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Características Principales
 
-## React Compiler
+- **Arquitectura Multi-Empresa (SaaS):** Los administradores registran su empresa y obtienen un código único e intransferible. Los empleados se vinculan a la organización usando dicho código.
+- **Seguridad de Nivel Producción:** Autenticación basada en **JWT (JSON Web Tokens)** almacenados en **Cookies seguras `HttpOnly`**, blindando la aplicación contra ataques XSS y CSRF.
+- **Validación Estricta de Datos:** Implementación de **Zod** en el backend para la sanitización y verificación de formatos, coordenadas geográficas y payloads en tiempo real.
+- **Cálculo Automático de Jornada:** El sistema detecta de forma inteligente el último fichaje de entrada (`IN`) cuando un empleado marca la salida (`OUT`), calculando y almacenando los minutos exactos trabajados.
+- **Geolocalización y Auditoría:** Captura opcional de coordenadas GPS y registro automático del dispositivo (`User-Agent`) desde el que se realiza cada fichaje.
+- **Panel de Supervisión Global:** Interfaz de administración protegida por rol (`ADMIN`) que restringe la visualización de datos únicamente a los miembros de su propia organización.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Tecnologías Utilizadas
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Backend (Servidor API Rest)
+- **Node.js & Express:** Entorno de ejecución y framework ágil para el enrutamiento.
+- **TypeScript:** Tipado estricto para un mantenimiento de código libre de errores.
+- **Prisma ORM:** Modelado de datos robusto y migraciones automatizadas.
+- **SQLite:** Base de datos relacional ligera integrada ideal para desarrollo.
+- **Zod:** Esquemas de validación de datos en puntos de entrada.
+- **Bcryptjs & JWT:** Cifrado de contraseñas de alta seguridad y tokens de sesión.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Frontend (Cliente Web UI)
+- **React (Vite):** Biblioteca SPA de alto rendimiento para interfaces dinámicas.
+- **Tailwind CSS:** Estilizado moderno empleando efectos avanzados de desenfoque (`backdrop-blur`) y gradientes de color dinámicos.
+- **Zustand:** Almacén y gestión de estado global ligero y moderno en sustitución de Redux.
+- **React Router Dom:** Enrutamiento nativo con protectores de rutas (*Guards*) según el estado de sesión y rol del usuario.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Estructura del Repositorio
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+El proyecto está organizado como un **Monorepo**:
+```text
+timecheck/
+├── backend/     # Código de la API, base de datos y lógica de negocio (Puerto 4000)
+├── frontend/    # Interfaz de usuario en React con Vite (Puerto 5173)
+└── README.md    # Documentación del sistema
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+🔧 Instalación y Puesta en Marcha
+Sigue estos pasos en orden para clonar, configurar y ejecutar el proyecto localmente desde cero en tu máquina:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. Clonar el repositorio
+Abre tu terminal, clona el proyecto y accede a la carpeta raíz:
+
+Bash
+git clone [https://github.com/TU_USUARIO/TU_REPOSITORIO.git](https://github.com/TU_USUARIO/TU_REPOSITORIO.git)
+cd timecheck
+2. Configurar y Levantar el Backend
+Abre una terminal dedicada para el servidor del backend y ejecuta los siguientes comandos:
+
+Bash
+# 1. Entrar a la carpeta del backend
+cd backend
+
+# 2. Instalar todas las dependencias del servidor
+npm install
+
+# 3. Inicializar y sincronizar la base de datos local con el esquema de Prisma
+npx prisma db push
+
+# 4. (Opcional) Generar el cliente interno de Prisma
+npx prisma generate
+
+# 5. Arrancar el servidor en modo desarrollo
+npm run dev
+El servidor backend se iniciará correctamente en: http://localhost:4000
+
+3. Configurar y Levantar el Frontend
+Abre una segunda terminal diferente en la raíz del proyecto para lanzar la interfaz de usuario:
+
+Bash
+# 1. Entrar a la carpeta del frontend
+cd frontend
+
+# 2. Instalar las dependencias del cliente web
+npm install
+
+# 3. Arrancar la aplicación de React con Vite
+npm run dev
+La aplicación web se compilará y se abrirá automáticamente en tu navegador en: http://localhost:5173
