@@ -48,13 +48,12 @@ Sigue estos pasos en orden para clonar, configurar y ejecutar el proyecto localm
 1. Clonar el repositorio
 Abre tu terminal, clona el proyecto y accede a la carpeta raíz:
 
-Bash
 git clone [https://github.com/TU_USUARIO/TU_REPOSITORIO.git](https://github.com/TU_USUARIO/TU_REPOSITORIO.git)
 cd timecheck
+
 2. Configurar y Levantar el Backend
 Abre una terminal dedicada para el servidor del backend y ejecuta los siguientes comandos:
 
-Bash
 # 1. Entrar a la carpeta del backend
 cd backend
 

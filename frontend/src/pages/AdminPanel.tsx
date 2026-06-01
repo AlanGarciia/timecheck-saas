@@ -1,15 +1,33 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
 import api from '../services/api';
 
+interface AdminEntry {
+  id: string;
+  type: 'IN' | 'OUT';
+  createdAt: string;
+  device: string | null;
+  user?: { email: string };
+}
+
 export default function AdminPanel() {
-  const [entries, setEntries] = useState([]);
+  const [entries, setEntries] = useState<AdminEntry[]>([]);
+  const { logout } = useAuthStore();
   const navigate = useNavigate();
 
   useEffect(() => {
     api.get('/entries/admin')
-      .then(res => setEntries(res.data))
-      .catch(() => navigate('/dashboard'));
+      .then((res) => setEntries(res.data))
+      .catch((err) => {
+        if (err.response?.status === 401) {
+          logout();
+          navigate('/login');
+        } else {
+          navigate('/dashboard');
+        }
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -33,7 +51,7 @@ export default function AdminPanel() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800">
-            {entries.map((e: any) => (
+            {entries.map((e) => (
               <tr key={e.id} className="hover:bg-slate-800/20">
                 <td className="p-4 font-semibold text-slate-200">{e.user?.email}</td>
                 <td className="p-4"><span className={`px-2 py-1 rounded-md text-xs font-black ${e.type === 'IN' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-orange-500/10 text-orange-400'}`}>{e.type}</span></td>
@@ -41,6 +59,9 @@ export default function AdminPanel() {
                 <td className="p-4 text-xs max-w-xs truncate text-slate-500">{e.device}</td>
               </tr>
             ))}
+            {entries.length === 0 && (
+              <tr><td colSpan={4} className="p-6 text-center text-slate-500">No hay fichajes de la plantilla todavía.</td></tr>
+            )}
           </tbody>
         </table>
       </main>

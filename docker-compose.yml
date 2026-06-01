@@ -1,0 +1,50 @@
+services:
+  timecheck_backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: timecheck_backend
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=file:./dev.db
+      - JWT_SECRET=super_secreto_vps_alan_2026_pro
+      # Variables para que el proxy inverso de tu VPS le asigne SSL a la API
+      - VIRTUAL_HOST=api.timecheckalan.duckdns.org
+      - VIRTUAL_PORT=4000
+      - LETSENCRYPT_HOST=api.timecheckalan.duckdns.org
+      - LETSENCRYPT_EMAIL=alansioelgrasias@gmail.com
+    volumes:
+      # Volúmen local para que la base de datos SQLite persista al apagar el contenedor
+      - timecheck_db_data:/app/prisma
+    networks:
+      - prova_competencial_network
+
+  # --- CONTENEDOR DEL FRONTEND (REACT + NGINX) ---
+  timecheck_frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # 🟢 ESTO ES LO CRUCIAL: Inyecta la URL real de tu API en la compilación de React
+        - NEXT_PUBLIC_API_URL=https://api.timecheckalan.duckdns.org
+        - REACT_APP_API_URL=https://api.timecheckalan.duckdns.org
+        - VITE_API_URL=https://api.timecheckalan.duckdns.org
+    container_name: timecheck_frontend
+    restart: unless-stopped
+    depends_on:
+      - timecheck_backend
+    environment:
+      # Variables para que el proxy inverso de tu VPS le asigne SSL a la Web de React
+      - VIRTUAL_HOST=timecheckalan.duckdns.org
+      - VIRTUAL_PORT=80
+      - LETSENCRYPT_HOST=timecheckalan.duckdns.org
+      - LETSENCRYPT_EMAIL=alansioelgrasias@gmail.com
+    networks:
+      - prova_competencial_network
+
+volumes:
+  timecheck_db_data:
+
+networks:
+  prova_competencial_network:
+    external: true
